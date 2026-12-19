@@ -1,0 +1,52 @@
+# OneSettings Messages (MiniMessage format)
+# Palette:
+#   SKY      #7DD3FC
+#   FROST    #BAE6FD
+#   LAVENDER #C4B5FD
+#   MINT     #6EE7B7
+#   AMBER    #FDE68A
+#   PEACH    #FDBA74
+#   ROSE     #FCA5A5
+#   SLATE    #CBD5E1
+#   GRAY     #94A3B8
+#   DIVIDER  #64748B
+
+prefix: "<#7DD3FC><bold>OneSettings</bold> <#64748B>»</#64748B> "
+
+general:
+  no-permission: "<#FCA5A5>You do not have permission to do that."
+  player-only: "<#FCA5A5>Only players can use this command."
+  reload-success: "<#6EE7B7>Configuration and messages reloaded."
+  reset-success: "<#6EE7B7>Your preferences have been reset to defaults."
+  unknown-subcommand: "<#FCA5A5>Unknown subcommand. Use <#BAE6FD>/settings help<#FCA5A5>."
+
+pm:
+  usage: "<#FDE68A>Usage: <#BAE6FD>/msg <player> <message>"
+  reply-usage: "<#FDE68A>Usage: <#BAE6FD>/reply <message>"
+  sent: "<#94A3B8>[<#C4B5FD>To <#BAE6FD><target><#94A3B8>] <#CBD5E1><message>"
+  received: "<#94A3B8>[<#C4B5FD>From <#BAE6FD><sender><#94A3B8>] <#CBD5E1><message>"
+  disabled: "<#FCA5A5><target> <#94A3B8>has private messages disabled."
+  no-reply: "<#FCA5A5>You have no one to reply to."
+  self: "<#FCA5A5>You cannot send a private message to yourself."
+  offline: "<#FCA5A5>Player <#BAE6FD><target> <#FCA5A5>is not online."
+  empty: "<#FCA5A5>Please enter a message to send."
+
+tpa:
+  usage: "<#FDE68A>Usage: <#BAE6FD>/tpa <player>"
+  sent: "<#6EE7B7>Teleport request sent to <#BAE6FD><target><#6EE7B7>. Expires in <#FDE68A><seconds>s<#6EE7B7>."
+  received: "<#BAE6FD><sender> <#CBD5E1>wants to teleport to you. "
+  accept-button: "<#6EE7B7><bold>[Accept]</bold>"
+  deny-button: "<#FCA5A5><bold>[Deny]</bold>"
+  accepted-sender: "<#6EE7B7>Teleport request accepted. Teleporting to <#BAE6FD><target><#6EE7B7>..."
+  accepted-target: "<#6EE7B7>Accepted teleport request from <#BAE6FD><sender><#6EE7B7>."
+  denied-sender: "<#FCA5A5><target> <#94A3B8>denied your teleport request."
+  denied-target: "<#FDBA74>Denied teleport request from <#BAE6FD><sender><#FDBA74>."
+  disabled: "<#FCA5A5><target> <#94A3B8>has teleport requests disabled."
+  already-pending: "<#FDE68A>You already have a pending teleport request to <#BAE6FD><target><#FDE68A>."
+  cooldown: "<#FDE68A>Please wait <#FDBA74><seconds>s <#FDE68A>before sending another teleport request."
+  no-pending: "<#FCA5A5>You have no pending teleport requests."
+  not-found: "<#FCA5A5>No pending teleport request from <#BAE6FD><sender><#FCA5A5>."
+  self: "<#FCA5A5>You cannot send a teleport request to yourself."
+  offline: "<#FCA5A5>Player <#BAE6FD><target> <#FCA5A5>is not online."
+  expired-sender: "<#94A3B8>Your teleport request to <#BAE6FD><target> <#94A3B8>expired."
+  expired-target: "<#94A3B8>Teleport request from <#BAE6FD><sender> <#94A3B8>expired."

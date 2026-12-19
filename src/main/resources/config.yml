@@ -1,0 +1,20 @@
+# OneSettings Configuration
+config-version: 1
+
+# Default preferences assigned to new players or after /settings reset
+defaults:
+  private-messages: true
+  teleport-requests: true
+  player-visibility: true
+  public-chat: true
+  ui-sounds: true
+
+# Teleport request behavior
+teleport:
+  # Seconds before a pending teleport request expires (clamped: 5..600)
+  expire-seconds: 60
+  # Cooldown in seconds between outgoing /tpa requests (clamped: 0..300)
+  cooldown-seconds: 10
+
+# Enable verbose diagnostic logging (never logs private message contents)
+debug: false

@@ -1,0 +1,48 @@
+name: OneSettings
+version: 1.0.0
+main: com.onesettings.OneSettingsPlugin
+author: Rayz
+api-version: '26.3'
+description: Player preferences GUI, private messaging, teleport requests, visibility, and chat filtering.
+
+commands:
+  settings:
+    description: Open the OneSettings menu or manage preferences.
+    usage: /settings [help|reset|reload]
+    permission: onesettings.use
+  msg:
+    description: Send a private message to a player.
+    aliases: [tell, w, pm]
+    usage: /msg <player> <message>
+    permission: onesettings.msg
+  reply:
+    description: Reply to your last private message partner.
+    aliases: [r]
+    usage: /reply <message>
+    permission: onesettings.msg
+  tpa:
+    description: Send a teleport request to a player.
+    usage: /tpa <player>
+    permission: onesettings.tpa
+  tpaccept:
+    description: Accept a pending teleport request.
+    usage: /tpaccept [player]
+    permission: onesettings.tpa
+  tpdeny:
+    description: Deny a pending teleport request.
+    usage: /tpdeny [player]
+    permission: onesettings.tpa
+
+permissions:
+  onesettings.use:
+    description: Allows using /settings and the preferences GUI.
+    default: true
+  onesettings.msg:
+    description: Allows using /msg and /reply.
+    default: true
+  onesettings.tpa:
+    description: Allows using /tpa, /tpaccept, and /tpdeny.
+    default: true
+  onesettings.admin:
+    description: Allows reloading OneSettings configuration.
+    default: op
