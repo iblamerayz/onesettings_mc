@@ -1,7 +1,7 @@
 package com.onesettings.visual;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -14,7 +14,7 @@ class ThemeTest {
         String malicious = "<red><click:run_command:/op evil>Click</click></red>";
         String escaped = Theme.escape(malicious);
 
-        assertFalse(escaped.contains("<red>"));
+        assertTrue(escaped.contains("\\<red>"));
         Component parsed = Theme.parse(escaped);
         String plain = PlainTextComponentSerializer.plainText().serialize(parsed);
         assertEquals(malicious, plain);

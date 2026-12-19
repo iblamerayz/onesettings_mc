@@ -50,7 +50,7 @@ public final class PrivateMessageService {
         boolean senderSounds = preferenceService.get(sender.getUniqueId()).uiSounds();
 
         if (target == null || !target.isOnline()) {
-            sender.sendMessage(messages.prefixed("pm.offline"));
+            sender.sendMessage(messages.prefixed("pm.offline", "target", target != null ? target.getName() : "player"));
             visualEffects.playError(sender, senderSounds);
             return;
         }
@@ -69,7 +69,7 @@ public final class PrivateMessageService {
 
         PlayerPreferences targetPrefs = preferenceService.get(target.getUniqueId());
         if (!targetPrefs.privateMessages()) {
-            sender.sendMessage(messages.prefixed("pm.disabled", "player", target.getName()));
+            sender.sendMessage(messages.prefixed("pm.disabled", "target", target.getName()));
             visualEffects.playError(sender, senderSounds);
             return;
         }
@@ -101,7 +101,7 @@ public final class PrivateMessageService {
 
         Player target = playerLookup.apply(partnerId);
         if (target == null || !target.isOnline()) {
-            sender.sendMessage(messages.prefixed("pm.offline"));
+            sender.sendMessage(messages.prefixed("pm.offline", "target", target != null ? target.getName() : "player"));
             visualEffects.playError(sender, senderSounds);
             return;
         }
