@@ -11,6 +11,7 @@ import com.onesettings.config.PluginConfig;
 import com.onesettings.model.PlayerPreferences;
 import com.onesettings.storage.PreferenceStorage;
 import com.onesettings.visual.VisualEffects;
+import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -156,6 +157,89 @@ class TeleportRequestServiceTest {
 
         assertTrue(tpaService.getPendingRequesterNames(bob.uuid()).isEmpty());
         assertTrue(plain(alice.messages().getLast()).contains("disabled"));
+    }
+
+    @Test
+    void disconnectPreservesCooldownToPreventRelogBypass() {
+        tpaService.sendRequest(alice.player(), bob.player());
+        tpaService.clearPlayer(alice.uuid());
+
+        clockMillis.addAndGet(3_000L);
+        tpaService.sendRequest(alice.player(), bob.player());
+
+        assertTrue(tpaService.getPendingRequesterNames(bob.uuid()).isEmpty());
+        assertTrue(plain(alice.messages().getLast()).contains("Wait"));
+    }
+
+    @Test
+    void selfRequestIsRejected() {
+        tpaService.sendRequest(alice.player(), alice.player());
+        assertTrue(tpaService.getPendingRequesterNames(alice.uuid()).isEmpty());
+        assertTrue(plain(alice.messages().getLast()).contains("Cannot teleport to yourself"));
+    }
+
+    @Test
+    void acceptWithoutNameSelectsMostRecentRequest() {
+        tpaService.sendRequest(alice.player(), bob.player());
+        clockMillis.addAndGet(15_000L);
+        tpaService.sendRequest(charlie.player(), bob.player());
+
+        tpaService.acceptRequest(bob.player(), null);
+
+        assertEquals(bob.player().getLocation(), charlie.teleportedTo().get());
+        assertNull(alice.teleportedTo().get());
+        assertEquals(List.of("Alice"), tpaService.getPendingRequesterNames(bob.uuid()));
+    }
+
+    @Test
+    void failedTeleportAsyncSendsFailureMessage() {
+        UUID daveId = UUID.randomUUID();
+        List<Component> daveMessages = new ArrayList<>();
+        org.bukkit.entity.Player failingDave = (org.bukkit.entity.Player) Proxy.newProxyInstance(
+            org.bukkit.entity.Player.class.getClassLoader(),
+            new Class<?>[] { org.bukkit.entity.Player.class },
+            (proxy, method, args) -> switch (method.getName()) {
+                case "getUniqueId" -> daveId;
+                case "getName" -> "Dave";
+                case "isOnline" -> true;
+                case "sendMessage" -> {
+                    if (args != null && args.length > 0 && args[0] instanceof Component component) {
+                        daveMessages.add(component);
+                    }
+                    yield null;
+                }
+                case "teleportAsync" -> CompletableFuture.completedFuture(Boolean.FALSE);
+                case "playSound" -> null;
+                default -> null;
+            }
+        );
+
+        Map<UUID, org.bukkit.entity.Player> online = Map.of(
+            daveId, failingDave,
+            bob.uuid(), bob.player()
+        );
+        TeleportRequestService service = new TeleportRequestService(
+            preferenceService,
+            new PluginConfig(createConfigPlugin()),
+            new MessagesConfig(createConfigPlugin()),
+            new VisualEffects(),
+            online::get,
+            clockMillis::get
+        );
+
+        service.sendRequest(failingDave, bob.player());
+        service.acceptRequest(bob.player(), "Dave");
+
+        assertTrue(plain(bob.messages().getLast()).contains("could not be completed"));
+        assertTrue(plain(daveMessages.getLast()).contains("could not be completed"));
+    }
+
+    private org.bukkit.plugin.Plugin createConfigPlugin() {
+        try {
+            return TestSupport.createTestPlugin(tempDir);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
     }
 
     private static String plain(Component component) {

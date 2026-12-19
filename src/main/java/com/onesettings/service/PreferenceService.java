@@ -4,9 +4,11 @@ import com.onesettings.config.PluginConfig;
 import com.onesettings.model.PlayerPreferences;
 import com.onesettings.storage.PreferenceStorage;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -20,6 +22,8 @@ public final class PreferenceService {
     private final PluginConfig pluginConfig;
     private final Logger logger;
     private final ConcurrentHashMap<UUID, PlayerPreferences> cache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, CompletableFuture<PlayerPreferences>> inFlightLoads = new ConcurrentHashMap<>();
+    private final Set<UUID> activeSessions = ConcurrentHashMap.newKeySet();
 
     public PreferenceService(PreferenceStorage storage, PluginConfig pluginConfig, Logger logger) {
         this.storage = Objects.requireNonNull(storage, "storage");
@@ -32,18 +36,28 @@ public final class PreferenceService {
      */
     public CompletableFuture<PlayerPreferences> loadPlayer(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
+        activeSessions.add(playerId);
         PlayerPreferences defaults = pluginConfig.defaults();
-        return storage.load(playerId, defaults)
+
+        AtomicReference<CompletableFuture<PlayerPreferences>> loadRef = new AtomicReference<>();
+        CompletableFuture<PlayerPreferences> loadFuture = storage.load(playerId, defaults)
             .handle((loaded, throwable) -> {
                 if (throwable != null) {
                     logger.log(Level.WARNING, "Failed to load preferences for " + playerId + ", using defaults", throwable);
-                    cache.putIfAbsent(playerId, defaults);
-                    return cache.getOrDefault(playerId, defaults);
                 }
-                PlayerPreferences resolved = loaded != null ? loaded : defaults;
+                PlayerPreferences resolved = (throwable == null && loaded != null) ? loaded : defaults;
+                CompletableFuture<PlayerPreferences> current = loadRef.get();
+                if (!activeSessions.contains(playerId) || (current != null && inFlightLoads.get(playerId) != current)) {
+                    return resolved;
+                }
                 cache.putIfAbsent(playerId, resolved);
                 return cache.getOrDefault(playerId, resolved);
             });
+
+        loadRef.set(loadFuture);
+        inFlightLoads.put(playerId, loadFuture);
+        loadFuture.whenComplete((ignored, err) -> inFlightLoads.remove(playerId, loadFuture));
+        return loadFuture;
     }
 
     /**
@@ -61,13 +75,20 @@ public final class PreferenceService {
     public PlayerPreferences update(UUID playerId, UnaryOperator<PlayerPreferences> updater) {
         Objects.requireNonNull(playerId, "playerId");
         Objects.requireNonNull(updater, "updater");
+
+        CompletableFuture<PlayerPreferences> pendingLoad = inFlightLoads.get(playerId);
+        if (pendingLoad != null && !pendingLoad.isDone()) {
+            pendingLoad.join();
+        }
+
         PlayerPreferences updated = cache.compute(playerId, (id, current) -> {
             PlayerPreferences base = current != null ? current : pluginConfig.defaults();
-            return Objects.requireNonNull(updater.apply(base), "updater must not return null");
-        });
-        storage.save(playerId, updated).exceptionally(ex -> {
-            logger.log(Level.WARNING, "Failed to save preferences for " + playerId, ex);
-            return null;
+            PlayerPreferences next = Objects.requireNonNull(updater.apply(base), "updater must not return null");
+            storage.save(playerId, next).exceptionally(ex -> {
+                logger.log(Level.WARNING, "Failed to save preferences for " + playerId, ex);
+                return null;
+            });
+            return next;
         });
         return updated;
     }
@@ -84,20 +105,28 @@ public final class PreferenceService {
      */
     public CompletableFuture<Void> unloadPlayer(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
-        PlayerPreferences removed = cache.remove(playerId);
-        if (removed == null) {
-            return CompletableFuture.completedFuture(null);
-        }
-        return storage.save(playerId, removed).exceptionally(ex -> {
-            logger.log(Level.WARNING, "Failed to save preferences on unload for " + playerId, ex);
+        activeSessions.remove(playerId);
+        inFlightLoads.remove(playerId);
+
+        AtomicReference<CompletableFuture<Void>> saveRef = new AtomicReference<>(CompletableFuture.completedFuture(null));
+        cache.compute(playerId, (id, current) -> {
+            if (current != null) {
+                saveRef.set(storage.save(playerId, current).exceptionally(ex -> {
+                    logger.log(Level.WARNING, "Failed to save preferences on unload for " + playerId, ex);
+                    return null;
+                }));
+            }
             return null;
         });
+        return saveRef.get();
     }
 
     /**
      * Flushes pending storage writes, closes storage, and clears the cache.
      */
     public void shutdown() {
+        activeSessions.clear();
+        inFlightLoads.clear();
         storage.flushAndClose();
         cache.clear();
     }

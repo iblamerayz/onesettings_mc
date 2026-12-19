@@ -40,7 +40,7 @@ public final class SettingsCommand implements TabExecutor {
     ) {
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(Theme.parse("<#FCA5A5>Only players can open the settings menu. Use /settings help or /settings reload."));
+                sender.sendMessage(plugin.getMessagesConfig().prefixed("general.player-only"));
                 return true;
             }
             if (!player.hasPermission(PERM_USE)) {
@@ -56,20 +56,14 @@ public final class SettingsCommand implements TabExecutor {
             case "help" -> sendHelp(sender);
             case "reset" -> handleReset(sender);
             case "reload" -> handleReload(sender);
-            default -> {
-                if (sender instanceof Player player) {
-                    PlayerPreferences prefs = plugin.getPreferenceService().get(player.getUniqueId());
-                    plugin.getVisualEffects().playError(player, prefs.uiSounds());
-                }
-                sender.sendMessage(Theme.parse("<#FCA5A5>Unknown subcommand. Try <#7DD3FC>/settings help<#FCA5A5>."));
-            }
+            default -> CommandSupport.sendError(plugin, sender, "general.unknown-subcommand");
         }
         return true;
     }
 
     private void handleReset(CommandSender sender) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Theme.parse("<#FCA5A5>Only players can reset their personal settings."));
+            sender.sendMessage(plugin.getMessagesConfig().prefixed("general.player-only"));
             return;
         }
         if (!player.hasPermission(PERM_USE)) {
@@ -81,7 +75,7 @@ public final class SettingsCommand implements TabExecutor {
         plugin.getVisibilityService().applyForViewer(player);
         PlayerPreferences updated = plugin.getPreferenceService().get(player.getUniqueId());
         plugin.getVisualEffects().playSuccess(player, updated.uiSounds());
-        player.sendMessage(Theme.parse("<#6EE7B7>Your OneSettings preferences have been reset to server defaults."));
+        player.sendMessage(plugin.getMessagesConfig().prefixed("general.reset-success"));
     }
 
     private void handleReload(CommandSender sender) {
@@ -95,7 +89,7 @@ public final class SettingsCommand implements TabExecutor {
             PlayerPreferences prefs = plugin.getPreferenceService().get(player.getUniqueId());
             plugin.getVisualEffects().playSuccess(player, prefs.uiSounds());
         }
-        sender.sendMessage(Theme.parse("<#6EE7B7>OneSettings configuration and messages reloaded."));
+        sender.sendMessage(plugin.getMessagesConfig().prefixed("general.reload-success"));
     }
 
     private void sendHelp(CommandSender sender) {
@@ -167,11 +161,7 @@ public final class SettingsCommand implements TabExecutor {
     }
 
     private void sendNoPermission(CommandSender sender) {
-        if (sender instanceof Player player) {
-            PlayerPreferences prefs = plugin.getPreferenceService().get(player.getUniqueId());
-            plugin.getVisualEffects().playError(player, prefs.uiSounds());
-        }
-        sender.sendMessage(Theme.parse("<#FCA5A5>You do not have permission to use this command."));
+        CommandSupport.sendError(plugin, sender, "general.no-permission");
     }
 
     @Override

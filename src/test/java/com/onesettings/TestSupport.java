@@ -63,6 +63,7 @@ public final class TestSupport {
           not-found: "No pending request from <sender>."
           self: "Cannot teleport to yourself."
           offline: "Player is offline."
+          teleport-failed: "Teleport could not be completed."
         """;
 
     private TestSupport() {}

@@ -80,12 +80,27 @@ public final class YamlPreferenceStorage implements PreferenceStorage {
 
     private PlayerPreferences loadSync(UUID uuid, PlayerPreferences defaults) {
         Path file = playerFile(uuid);
+        Path backup = file.resolveSibling(file.getFileName() + ".bak");
         if (!Files.exists(file)) {
-            return defaults;
+            return Files.exists(backup) ? readYamlFile(uuid, backup, defaults, true) : defaults;
         }
 
+        PlayerPreferences primary = readYamlFile(uuid, file, defaults, false);
+        if (primary != null) {
+            return primary;
+        }
+        if (Files.exists(backup)) {
+            PlayerPreferences recovered = readYamlFile(uuid, backup, defaults, true);
+            if (recovered != null) {
+                return recovered;
+            }
+        }
+        return defaults;
+    }
+
+    private PlayerPreferences readYamlFile(UUID uuid, Path path, PlayerPreferences defaults, boolean isBackup) {
         try {
-            String raw = Files.readString(file, StandardCharsets.UTF_8);
+            String raw = Files.readString(path, StandardCharsets.UTF_8);
             YamlConfiguration yaml = new YamlConfiguration();
             yaml.loadFromString(raw);
 
@@ -97,9 +112,9 @@ public final class YamlPreferenceStorage implements PreferenceStorage {
                     yaml.getBoolean(KEY_UI_SOUNDS, defaults.uiSounds())
             );
         } catch (InvalidConfigurationException | IOException | RuntimeException ex) {
-            logger.warning("Malformed or unreadable preference file for " + uuid
-                    + " (" + file.getFileName() + "): " + ex.getMessage() + ". Using defaults.");
-            return defaults;
+            logger.warning("Malformed or unreadable " + (isBackup ? "backup " : "") + "preference file for " + uuid
+                    + " (" + path.getFileName() + "): " + ex.getMessage() + (isBackup ? ". Using defaults." : "."));
+            return null;
         }
     }
 

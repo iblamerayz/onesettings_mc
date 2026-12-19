@@ -3,7 +3,6 @@ package com.onesettings.gui;
 import com.onesettings.OneSettingsPlugin;
 import com.onesettings.model.PlayerPreferences;
 import com.onesettings.visual.Theme;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -38,7 +37,7 @@ public final class ConfirmationMenu extends MenuHolder {
 
     private void render() {
         clearActions();
-        renderBorder();
+        renderBorder(SIZE, Material.RED_STAINED_GLASS_PANE);
 
         setItem(
                 SLOT_INFO,
@@ -69,7 +68,7 @@ public final class ConfirmationMenu extends MenuHolder {
                     plugin.getVisibilityService().applyForViewer(player);
                     PlayerPreferences updated = plugin.getPreferenceService().get(player.getUniqueId());
                     plugin.getVisualEffects().playSuccess(player, updated.uiSounds());
-                    SettingsMenu.open(plugin, player);
+                    SettingsMenu.open(plugin, player, false);
                 }
         );
 
@@ -84,21 +83,8 @@ public final class ConfirmationMenu extends MenuHolder {
                 event -> {
                     PlayerPreferences current = plugin.getPreferenceService().get(player.getUniqueId());
                     plugin.getVisualEffects().playClick(player, current.uiSounds());
-                    SettingsMenu.open(plugin, player);
+                    SettingsMenu.open(plugin, player, false);
                 }
         );
-    }
-
-    private void renderBorder() {
-        ItemStack border = Theme.createItem(Material.RED_STAINED_GLASS_PANE, Component.empty(), List.of(), false);
-        for (int slot = 0; slot < SIZE; slot++) {
-            int row = slot / 9;
-            int col = slot % 9;
-            if (row == 0 || row == 5 || col == 0 || col == 8) {
-                setItem(slot, border);
-            } else {
-                setItem(slot, null);
-            }
-        }
     }
 }

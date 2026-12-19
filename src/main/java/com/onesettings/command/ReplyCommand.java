@@ -1,8 +1,6 @@
 package com.onesettings.command;
 
 import com.onesettings.OneSettingsPlugin;
-import com.onesettings.model.PlayerPreferences;
-import com.onesettings.visual.Theme;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -32,19 +30,15 @@ public final class ReplyCommand implements TabExecutor {
             @NotNull String[] args
     ) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Theme.parse("<#FCA5A5>Only players can reply to private messages."));
+            sender.sendMessage(plugin.getMessagesConfig().prefixed("general.player-only"));
             return true;
         }
         if (!player.hasPermission(PERM_MSG)) {
-            PlayerPreferences prefs = plugin.getPreferenceService().get(player.getUniqueId());
-            plugin.getVisualEffects().playError(player, prefs.uiSounds());
-            player.sendMessage(Theme.parse("<#FCA5A5>You do not have permission to send private messages."));
+            CommandSupport.sendError(plugin, player, "general.no-permission");
             return true;
         }
         if (args.length < 1) {
-            PlayerPreferences prefs = plugin.getPreferenceService().get(player.getUniqueId());
-            plugin.getVisualEffects().playError(player, prefs.uiSounds());
-            player.sendMessage(Theme.parse("<#FDBA74>Usage: <#7DD3FC>/" + Theme.escape(label) + " <message>"));
+            CommandSupport.sendError(plugin, player, "pm.reply-usage");
             return true;
         }
 

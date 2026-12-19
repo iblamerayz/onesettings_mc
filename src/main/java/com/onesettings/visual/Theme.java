@@ -69,22 +69,6 @@ public final class Theme {
     }
 
     /**
-     * Formats a bulleted list entry.
-     */
-    public static Component bullet(String text) {
-        String safeText = text == null ? "" : text;
-        return parse("<" + DIVIDER + ">• <" + SLATE + ">" + safeText);
-    }
-
-    /**
-     * Formats an action hint line.
-     */
-    public static Component action(String label) {
-        String safeLabel = label == null ? "" : label;
-        return parse("<" + LAVENDER + ">▸ " + safeLabel);
-    }
-
-    /**
      * Creates a GUI {@link ItemStack} with non-italic display name/lore, hidden flags, and optional glint.
      */
     public static ItemStack createItem(Material material, Component name, List<Component> lore, boolean glint) {

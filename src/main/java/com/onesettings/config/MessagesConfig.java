@@ -3,6 +3,8 @@ package com.onesettings.config;
 import com.onesettings.visual.Theme;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
@@ -76,20 +78,26 @@ public final class MessagesConfig {
      */
     public Component text(String key, String... placeholders) {
         String template = raw(key);
-        if (placeholders != null && placeholders.length >= 2) {
-            for (int i = 0; i + 1 < placeholders.length; i += 2) {
-                String placeholder = placeholders[i];
-                if (placeholder == null || placeholder.isEmpty()) {
-                    continue;
-                }
-                String token = (placeholder.startsWith("<") && placeholder.endsWith(">"))
-                        ? placeholder
-                        : "<" + placeholder + ">";
-                String safeValue = MINI_MESSAGE.escapeTags(placeholders[i + 1] == null ? "" : placeholders[i + 1]);
-                template = template.replace(token, safeValue);
-            }
+        if (template.isEmpty()) {
+            return Component.empty();
         }
-        return Theme.parse(template);
+        if (placeholders == null || placeholders.length < 2) {
+            return Theme.parse(template);
+        }
+
+        TagResolver.Builder builder = TagResolver.builder();
+        for (int i = 0; i + 1 < placeholders.length; i += 2) {
+            String placeholder = placeholders[i];
+            if (placeholder == null || placeholder.isEmpty()) {
+                continue;
+            }
+            String cleanKey = (placeholder.startsWith("<") && placeholder.endsWith(">") && placeholder.length() > 2)
+                    ? placeholder.substring(1, placeholder.length() - 1)
+                    : placeholder;
+            String value = placeholders[i + 1] == null ? "" : placeholders[i + 1];
+            builder.resolver(Placeholder.unparsed(cleanKey, value));
+        }
+        return MINI_MESSAGE.deserialize(template, builder.build());
     }
 
     /**

@@ -88,8 +88,8 @@ debug: false
 - `defaults.player-visibility`: Default player visibility preference (`true`).
 - `defaults.public-chat`: Default public chat visibility (`true`).
 - `defaults.ui-sounds`: Default GUI/command feedback sounds (`true`).
-- `teleport.expire-seconds`: Lifetime of a pending `/tpa` request in seconds (`60`).
-- `teleport.cooldown-seconds`: Per-player cooldown between `/tpa` requests in seconds (`10`).
+- `teleport.expire-seconds`: Lifetime of a pending `/tpa` request in seconds (`60`, clamped to `5..600`).
+- `teleport.cooldown-seconds`: Per-player cooldown between `/tpa` requests in seconds (`10`, clamped to `0..300`).
 - `debug`: Enables verbose diagnostic logging (`false`).
 
 ---
@@ -98,7 +98,7 @@ debug: false
 
 All user-facing messages in `messages.yml` use **MiniMessage** formatting with a pastel hex palette (`#7DD3FC`, `#BAE6FD`, `#C4B5FD`, `#6EE7B7`, `#FDE68A`, `#FDBA74`, `#FCA5A5`, `#CBD5E1`, `#94A3B8`, `#64748B`).
 
-Dynamic placeholder values (such as player names and message text) are escaped via `MiniMessage.escapeTags()` before substitution so player input can never inject formatting or click/hover events.
+Dynamic placeholder values (such as player names and message text) are bound via Adventure `TagResolver` and `Placeholder.unparsed(...)` so player input can never inject MiniMessage formatting or click/hover events.
 
 ---
 
@@ -115,6 +115,14 @@ Dynamic placeholder values (such as player names and message text) are escaped v
   - `/msg` and `/reply` check the target's `privateMessages` preference; `/reply` cannot bypass disabled PMs, handles offline targets cleanly, and never logs message contents.
   - `/tpa` enforces target `teleportRequests`, cooldowns, 1 active request per pair, expiration, clickable `[Accept]` / `[Deny]` chat buttons, and async teleportation (`teleportAsync`).
   - `PublicChatListener` filters `AsyncChatEvent` viewers using thread-safe reads from `PreferenceService`.
+
+---
+
+## Known Limitations
+
+- **Vanish detection:** `/msg` and `/tpa` tab completion hides players carrying the `"vanished"` Bukkit metadata key (`MetadataValue::asBoolean`). Vanish plugins that do not set this metadata will still appear in tab completion.
+- **Lazy TPA expiration:** Pending `/tpa` requests expire lazily on accept, deny, or new request checks rather than on a background timer, so `tpa.expired-sender` and `tpa.expired-target` in `messages.yml` are not proactively pushed when the timeout elapses.
+- **Verification scope:** Automated unit tests run headlessly via JUnit 5 without a live Paper server; in-game GUI rendering and Paper runtime behavior were not executed in a live server environment.
 
 ---
 

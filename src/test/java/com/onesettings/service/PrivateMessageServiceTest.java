@@ -122,6 +122,19 @@ class PrivateMessageServiceTest {
         assertTrue(plain(alice.messages().getLast()).contains("Nobody to reply to"));
     }
 
+    @Test
+    void selfAndBlankMessagesAreRejected() {
+        pmService.sendPrivateMessage(alice.player(), alice.player(), "hello self");
+        assertTrue(plain(alice.messages().getLast()).contains("Cannot message yourself"));
+
+        int bobBefore = bob.messages().size();
+        pmService.sendPrivateMessage(alice.player(), bob.player(), "   ");
+        pmService.sendPrivateMessage(alice.player(), bob.player(), null);
+
+        assertEquals(bobBefore, bob.messages().size());
+        assertTrue(plain(alice.messages().getLast()).contains("cannot be empty"));
+    }
+
     private static String plain(Component component) {
         return PlainTextComponentSerializer.plainText().serialize(component);
     }

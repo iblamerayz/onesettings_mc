@@ -24,6 +24,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import java.util.UUID;
 
 /**
  * Main plugin bootstrap for OneSettings.
@@ -54,7 +55,21 @@ public final class OneSettingsPlugin extends JavaPlugin {
         );
 
         for (Player online : getServer().getOnlinePlayers()) {
-            preferenceService.loadPlayer(online.getUniqueId());
+            UUID playerId = online.getUniqueId();
+            preferenceService.loadPlayer(playerId).thenAccept(ignored -> {
+                if (!isEnabled()) {
+                    return;
+                }
+                getServer().getScheduler().runTask(this, () -> {
+                    if (!isEnabled()) {
+                        return;
+                    }
+                    Player current = getServer().getPlayer(playerId);
+                    if (current != null && current.isOnline()) {
+                        visibilityService.applyOnJoin(current);
+                    }
+                });
+            });
         }
 
         PluginManager pm = getServer().getPluginManager();

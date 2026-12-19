@@ -66,4 +66,23 @@ class YamlPreferenceStorageTest {
             storage.flushAndClose();
         }
     }
+
+    @Test
+    void corruptedPrimaryFallsBackToBackupFile() throws Exception {
+        YamlPreferenceStorage storage = new YamlPreferenceStorage(tempDir, Logger.getLogger("StorageTest"));
+        try {
+            UUID playerId = UUID.randomUUID();
+            PlayerPreferences defaults = new PlayerPreferences(true, true, true, true, true);
+            PlayerPreferences custom = new PlayerPreferences(false, false, true, false, true);
+
+            storage.save(playerId, custom).join();
+            storage.save(playerId, custom).join(); // creates .bak from previous primary
+            Files.writeString(tempDir.resolve("players").resolve(playerId + ".yml"), ":::broken: [yaml", StandardCharsets.UTF_8);
+
+            PlayerPreferences loaded = storage.load(playerId, defaults).join();
+            assertEquals(custom, loaded);
+        } finally {
+            storage.flushAndClose();
+        }
+    }
 }

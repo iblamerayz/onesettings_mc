@@ -33,8 +33,11 @@ pm:
 
 tpa:
   usage: "<#FDE68A>Usage: <#BAE6FD>/tpa <player>"
+  accept-usage: "<#FDE68A>Usage: <#BAE6FD>/tpaccept [player]"
+  deny-usage: "<#FDE68A>Usage: <#BAE6FD>/tpdeny [player]"
+  teleport-failed: "<#FCA5A5>Teleport could not be completed."
   sent: "<#6EE7B7>Teleport request sent to <#BAE6FD><target><#6EE7B7>. Expires in <#FDE68A><seconds>s<#6EE7B7>."
-  received: "<#BAE6FD><sender> <#CBD5E1>wants to teleport to you. "
+  received: "<#BAE6FD><sender> <#CBD5E1>wants to teleport to you."
   accept-button: "<#6EE7B7><bold>[Accept]</bold>"
   deny-button: "<#FCA5A5><bold>[Deny]</bold>"
   accepted-sender: "<#6EE7B7>Teleport request accepted. Teleporting to <#BAE6FD><target><#6EE7B7>..."

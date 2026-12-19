@@ -35,6 +35,7 @@ public final class TeleportRequestService {
         long expiresAtMillis
     ) {}
 
+    private final Plugin plugin;
     private final PreferenceService preferenceService;
     private final PluginConfig pluginConfig;
     private final MessagesConfig messages;
@@ -52,6 +53,7 @@ public final class TeleportRequestService {
         VisualEffects visualEffects
     ) {
         this(
+            Objects.requireNonNull(plugin, "plugin"),
             preferenceService,
             pluginConfig,
             messages,
@@ -59,7 +61,6 @@ public final class TeleportRequestService {
             Bukkit::getPlayer,
             System::currentTimeMillis
         );
-        Objects.requireNonNull(plugin, "plugin");
     }
 
     TeleportRequestService(
@@ -70,6 +71,19 @@ public final class TeleportRequestService {
         Function<UUID, Player> playerLookup,
         LongSupplier clockMillis
     ) {
+        this(null, preferenceService, pluginConfig, messages, visualEffects, playerLookup, clockMillis);
+    }
+
+    private TeleportRequestService(
+        Plugin plugin,
+        PreferenceService preferenceService,
+        PluginConfig pluginConfig,
+        MessagesConfig messages,
+        VisualEffects visualEffects,
+        Function<UUID, Player> playerLookup,
+        LongSupplier clockMillis
+    ) {
+        this.plugin = plugin;
         this.preferenceService = Objects.requireNonNull(preferenceService, "preferenceService");
         this.pluginConfig = Objects.requireNonNull(pluginConfig, "pluginConfig");
         this.messages = Objects.requireNonNull(messages, "messages");
@@ -189,13 +203,38 @@ public final class TeleportRequestService {
             return;
         }
 
-        requester.teleportAsync(target.getLocation());
-        target.sendMessage(messages.prefixed("tpa.accepted-target", "sender", requester.getName()));
-        requester.sendMessage(messages.prefixed("tpa.accepted-sender", "target", target.getName()));
-
-        visualEffects.playSuccess(target, targetSounds);
-        boolean requesterSounds = preferenceService.get(requester.getUniqueId()).uiSounds();
-        visualEffects.playSuccess(requester, requesterSounds);
+        requester.teleportAsync(target.getLocation()).thenAccept(success -> {
+            Runnable notify = () -> {
+                if (Boolean.TRUE.equals(success)) {
+                    if (target.isOnline()) {
+                        boolean currentTargetSounds = preferenceService.get(target.getUniqueId()).uiSounds();
+                        target.sendMessage(messages.prefixed("tpa.accepted-target", "sender", requester.getName()));
+                        visualEffects.playSuccess(target, currentTargetSounds);
+                    }
+                    if (requester.isOnline()) {
+                        boolean requesterSounds = preferenceService.get(requester.getUniqueId()).uiSounds();
+                        requester.sendMessage(messages.prefixed("tpa.accepted-sender", "target", target.getName()));
+                        visualEffects.playSuccess(requester, requesterSounds);
+                    }
+                } else {
+                    if (target.isOnline()) {
+                        boolean currentTargetSounds = preferenceService.get(target.getUniqueId()).uiSounds();
+                        target.sendMessage(messages.prefixed("tpa.teleport-failed"));
+                        visualEffects.playError(target, currentTargetSounds);
+                    }
+                    if (requester.isOnline()) {
+                        boolean requesterSounds = preferenceService.get(requester.getUniqueId()).uiSounds();
+                        requester.sendMessage(messages.prefixed("tpa.teleport-failed"));
+                        visualEffects.playError(requester, requesterSounds);
+                    }
+                }
+            };
+            if (plugin != null && Bukkit.getServer() != null && !Bukkit.isPrimaryThread() && plugin.isEnabled()) {
+                Bukkit.getScheduler().runTask(plugin, notify);
+            } else {
+                notify.run();
+            }
+        });
     }
 
     /**
@@ -223,7 +262,8 @@ public final class TeleportRequestService {
     }
 
     /**
-     * Removes all pending requests involving {@code playerId} and clears their cooldown.
+     * Removes all pending requests involving {@code playerId}.
+     * Cooldowns are intentionally preserved so relogging cannot bypass them.
      */
     public void clearPlayer(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
@@ -233,7 +273,6 @@ public final class TeleportRequestService {
                 requests.remove(playerId);
             }
         });
-        cooldowns.remove(playerId);
     }
 
     /**

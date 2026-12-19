@@ -44,14 +44,20 @@ public final class PlayerLifecycleListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
         UUID playerId = event.getPlayer().getUniqueId();
-        preferenceService.loadPlayer(playerId).thenAccept(ignored ->
+        preferenceService.loadPlayer(playerId).thenAccept(ignored -> {
+            if (!plugin.isEnabled()) {
+                return;
+            }
             Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!plugin.isEnabled()) {
+                    return;
+                }
                 Player player = Bukkit.getPlayer(playerId);
                 if (player != null && player.isOnline()) {
                     visibilityService.applyOnJoin(player);
                 }
-            })
-        );
+            });
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

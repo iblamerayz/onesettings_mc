@@ -40,15 +40,21 @@ public final class SettingsMenu extends MenuHolder {
     }
 
     public static void open(@NotNull OneSettingsPlugin plugin, @NotNull Player player) {
+        open(plugin, player, true);
+    }
+
+    public static void open(@NotNull OneSettingsPlugin plugin, @NotNull Player player, boolean playOpenSound) {
         SettingsMenu menu = new SettingsMenu(plugin, player);
         PlayerPreferences prefs = plugin.getPreferenceService().get(player.getUniqueId());
         player.openInventory(menu.getInventory());
-        plugin.getVisualEffects().playOpen(player, prefs.uiSounds());
+        if (playOpenSound) {
+            plugin.getVisualEffects().playOpen(player, prefs.uiSounds());
+        }
     }
 
     public void render() {
         clearActions();
-        renderBorder();
+        renderBorder(SIZE, Material.CYAN_STAINED_GLASS_PANE);
 
         PlayerPreferences prefs = plugin.getPreferenceService().get(player.getUniqueId());
 
@@ -138,19 +144,6 @@ public final class SettingsMenu extends MenuHolder {
                     player.closeInventory();
                 }
         );
-    }
-
-    private void renderBorder() {
-        ItemStack border = Theme.createItem(Material.CYAN_STAINED_GLASS_PANE, Component.empty(), List.of(), false);
-        for (int slot = 0; slot < SIZE; slot++) {
-            int row = slot / 9;
-            int col = slot % 9;
-            if (row == 0 || row == 5 || col == 0 || col == 8) {
-                setItem(slot, border);
-            } else {
-                setItem(slot, null);
-            }
-        }
     }
 
     private ItemStack createIdentityCard(PlayerPreferences prefs) {
