@@ -1,9 +1,11 @@
 package com.onesettings.gui;
 
 import com.onesettings.OneSettingsPlugin;
+import com.onesettings.config.MessagesConfig;
 import com.onesettings.model.PlayerPreferences;
 import com.onesettings.visual.Theme;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -33,7 +35,7 @@ public final class SettingsMenu extends MenuHolder {
     private final Player player;
 
     public SettingsMenu(@NotNull OneSettingsPlugin plugin, @NotNull Player player) {
-        super(SIZE, Theme.parse("<#7DD3FC><bold>OneSettings</bold> <#64748B>» <#CBD5E1>Preferences"));
+        super(SIZE, plugin.getMessagesConfig().text("menu.settings-title"));
         this.plugin = plugin;
         this.player = player;
         render();
@@ -63,8 +65,7 @@ public final class SettingsMenu extends MenuHolder {
         renderToggle(
                 SLOT_PRIVATE_MESSAGES,
                 Material.WRITABLE_BOOK,
-                "Private Messages",
-                "Receive direct messages via /msg and /reply.",
+                "menu.toggles.private-messages",
                 prefs.privateMessages(),
                 p -> p.withPrivateMessages(!p.privateMessages()),
                 false
@@ -73,8 +74,7 @@ public final class SettingsMenu extends MenuHolder {
         renderToggle(
                 SLOT_TELEPORT_REQUESTS,
                 Material.ENDER_PEARL,
-                "Teleport Requests",
-                "Allow players to send you /tpa requests.",
+                "menu.toggles.teleport-requests",
                 prefs.teleportRequests(),
                 p -> p.withTeleportRequests(!p.teleportRequests()),
                 false
@@ -83,8 +83,7 @@ public final class SettingsMenu extends MenuHolder {
         renderToggle(
                 SLOT_PLAYER_VISIBILITY,
                 Material.ENDER_EYE,
-                "Player Visibility",
-                "Show other players around you in the world.",
+                "menu.toggles.player-visibility",
                 prefs.playerVisibility(),
                 p -> p.withPlayerVisibility(!p.playerVisibility()),
                 true
@@ -93,8 +92,7 @@ public final class SettingsMenu extends MenuHolder {
         renderToggle(
                 SLOT_PUBLIC_CHAT,
                 Material.PAPER,
-                "Public Chat",
-                "Display global chat messages from other players.",
+                "menu.toggles.public-chat",
                 prefs.publicChat(),
                 p -> p.withPublicChat(!p.publicChat()),
                 false
@@ -103,24 +101,19 @@ public final class SettingsMenu extends MenuHolder {
         renderToggle(
                 SLOT_UI_SOUNDS,
                 Material.NOTE_BLOCK,
-                "UI Sounds",
-                "Play subtle feedback sounds in menus.",
+                "menu.toggles.ui-sounds",
                 prefs.uiSounds(),
                 p -> p.withUiSounds(!p.uiSounds()),
                 false
         );
 
+        MessagesConfig messages = plugin.getMessagesConfig();
         setItem(
                 SLOT_RESET_DEFAULTS,
                 Theme.createItem(
                         Material.TNT,
-                        Theme.parse("<#FDBA74><bold>Reset to Defaults</bold>"),
-                        List.of(
-                                Theme.parse("<#94A3B8>Restore all preferences to"),
-                                Theme.parse("<#94A3B8>the server default values."),
-                                Component.empty(),
-                                Theme.parse("<#FDE68A>▸ Click to confirm")
-                        ),
+                        messages.text("menu.reset.name"),
+                        messages.lore("menu.reset.lore"),
                         false
                 ),
                 event -> {
@@ -134,8 +127,8 @@ public final class SettingsMenu extends MenuHolder {
                 SLOT_CLOSE,
                 Theme.createItem(
                         Material.BARRIER,
-                        Theme.parse("<#FCA5A5><bold>Close</bold>"),
-                        List.of(Theme.parse("<#94A3B8>Close the settings menu.")),
+                        messages.text("menu.close.name"),
+                        messages.lore("menu.close.lore"),
                         false
                 ),
                 event -> {
@@ -147,18 +140,18 @@ public final class SettingsMenu extends MenuHolder {
     }
 
     private ItemStack createIdentityCard(PlayerPreferences prefs) {
-        String safeName = Theme.escape(player.getName());
+        MessagesConfig messages = plugin.getMessagesConfig();
         ItemStack head = Theme.createItem(
                 Material.PLAYER_HEAD,
-                Theme.parse("<#7DD3FC><bold>" + safeName + "</bold>"),
+                messages.text("menu.identity.name", "player", player.getName()),
                 List.of(
-                        Theme.parse("<#94A3B8>Your active OneSettings profile"),
+                        messages.text("menu.identity.subtitle"),
                         Component.empty(),
-                        statusLine("Private Messages", prefs.privateMessages()),
-                        statusLine("Teleport Requests", prefs.teleportRequests()),
-                        statusLine("Player Visibility", prefs.playerVisibility()),
-                        statusLine("Public Chat", prefs.publicChat()),
-                        statusLine("UI Sounds", prefs.uiSounds())
+                        statusLine(messages, "menu.toggles.private-messages.label", prefs.privateMessages()),
+                        statusLine(messages, "menu.toggles.teleport-requests.label", prefs.teleportRequests()),
+                        statusLine(messages, "menu.toggles.player-visibility.label", prefs.playerVisibility()),
+                        statusLine(messages, "menu.toggles.public-chat.label", prefs.publicChat()),
+                        statusLine(messages, "menu.toggles.ui-sounds.label", prefs.uiSounds())
                 ),
                 false
         );
@@ -172,24 +165,22 @@ public final class SettingsMenu extends MenuHolder {
     private void renderToggle(
             int slot,
             Material material,
-            String label,
-            String description,
+            String messagePrefix,
             boolean enabled,
             UnaryOperator<PlayerPreferences> updater,
             boolean applyVisibility
     ) {
-        String titleColor = enabled ? "<#6EE7B7>" : "<#FCA5A5>";
-        String badge = enabled ? "<#6EE7B7><bold>ENABLED</bold>" : "<#FCA5A5><bold>DISABLED</bold>";
+        MessagesConfig messages = plugin.getMessagesConfig();
+        Component name = messages.text(messagePrefix + (enabled ? ".name-enabled" : ".name-disabled"));
+        Component description = messages.text(messagePrefix + ".description");
+        Component badge = messages.text(enabled ? "menu.status-enabled-badge" : "menu.status-disabled-badge");
+        Component statusLine = messages.text("menu.toggle-status-line", Placeholder.component("status", badge));
+        Component actionLine = messages.text("menu.toggle-action");
 
         ItemStack item = Theme.createItem(
                 material,
-                Theme.parse(titleColor + "<bold>" + label + "</bold>"),
-                List.of(
-                        Theme.parse("<#94A3B8>" + description),
-                        Component.empty(),
-                        Theme.parse("<#CBD5E1>Status: " + badge),
-                        Theme.parse("<#FDE68A>▸ Click to toggle")
-                ),
+                name,
+                List.of(description, Component.empty(), statusLine, actionLine),
                 enabled
         );
 
@@ -212,8 +203,13 @@ public final class SettingsMenu extends MenuHolder {
         });
     }
 
-    private static Component statusLine(String label, boolean enabled) {
-        String badge = enabled ? "<#6EE7B7>Enabled" : "<#FCA5A5>Disabled";
-        return Theme.parse("<#64748B>• <#CBD5E1>" + label + ": " + badge);
+    private static Component statusLine(MessagesConfig messages, String labelKey, boolean enabled) {
+        String label = messages.raw(labelKey);
+        Component status = messages.text(enabled ? "menu.status-enabled-label" : "menu.status-disabled-label");
+        return messages.text(
+                "menu.identity.status-line",
+                Placeholder.unparsed("label", label),
+                Placeholder.component("status", status)
+        );
     }
 }

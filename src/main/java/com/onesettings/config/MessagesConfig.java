@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -74,6 +75,13 @@ public final class MessagesConfig {
     }
 
     /**
+     * Parses {@code key} as a MiniMessage component without placeholders.
+     */
+    public Component text(String key) {
+        return Theme.parse(raw(key));
+    }
+
+    /**
      * Formats {@code key} with alternating {@code placeholder, value} pairs, escaping all values.
      */
     public Component text(String key, String... placeholders) {
@@ -98,6 +106,37 @@ public final class MessagesConfig {
             builder.resolver(Placeholder.unparsed(cleanKey, value));
         }
         return MINI_MESSAGE.deserialize(template, builder.build());
+    }
+
+    /**
+     * Formats {@code key} using explicit MiniMessage {@link TagResolver}s.
+     */
+    public Component text(String key, TagResolver... resolvers) {
+        String template = raw(key);
+        if (template.isEmpty()) {
+            return Component.empty();
+        }
+        if (resolvers == null || resolvers.length == 0) {
+            return Theme.parse(template);
+        }
+        return MINI_MESSAGE.deserialize(template, TagResolver.resolver(resolvers));
+    }
+
+    /**
+     * Parses a list of lore lines from {@code key}, turning blank lines into {@link Component#empty()}.
+     */
+    public List<Component> lore(String key) {
+        if (key == null) {
+            return List.of();
+        }
+        YamlConfiguration current = this.config;
+        List<String> lines = current != null ? current.getStringList(key) : List.of();
+        if (lines.isEmpty()) {
+            return List.of();
+        }
+        return lines.stream()
+                .map(line -> (line == null || line.isEmpty()) ? Component.empty() : Theme.parse(line))
+                .toList();
     }
 
     /**

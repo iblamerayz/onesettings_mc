@@ -1,14 +1,12 @@
 package com.onesettings.gui;
 
 import com.onesettings.OneSettingsPlugin;
+import com.onesettings.config.MessagesConfig;
 import com.onesettings.model.PlayerPreferences;
 import com.onesettings.visual.Theme;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 /**
  * 54-slot confirmation modal for resetting a player's preferences to defaults.
@@ -24,7 +22,7 @@ public final class ConfirmationMenu extends MenuHolder {
     private final Player player;
 
     public ConfirmationMenu(@NotNull OneSettingsPlugin plugin, @NotNull Player player) {
-        super(SIZE, Theme.parse("<#FCA5A5><bold>Confirm Reset</bold> <#64748B>» <#CBD5E1>OneSettings"));
+        super(SIZE, plugin.getMessagesConfig().text("menu.confirm-title"));
         this.plugin = plugin;
         this.player = player;
         render();
@@ -39,15 +37,14 @@ public final class ConfirmationMenu extends MenuHolder {
         clearActions();
         renderBorder(SIZE, Material.RED_STAINED_GLASS_PANE);
 
+        MessagesConfig messages = plugin.getMessagesConfig();
+
         setItem(
                 SLOT_INFO,
                 Theme.createItem(
                         Material.TNT,
-                        Theme.parse("<#FDBA74><bold>Reset All Preferences?</bold>"),
-                        List.of(
-                                Theme.parse("<#94A3B8>This will restore all OneSettings"),
-                                Theme.parse("<#94A3B8>toggles back to server defaults.")
-                        ),
+                        messages.text("menu.confirm.info-name"),
+                        messages.lore("menu.confirm.info-lore"),
                         false
                 )
         );
@@ -56,11 +53,8 @@ public final class ConfirmationMenu extends MenuHolder {
                 SLOT_CONFIRM,
                 Theme.createItem(
                         Material.LIME_CONCRETE,
-                        Theme.parse("<#6EE7B7><bold>Confirm Reset</bold>"),
-                        List.of(
-                                Theme.parse("<#94A3B8>Reset all settings to defaults"),
-                                Theme.parse("<#94A3B8>and return to the menu.")
-                        ),
+                        messages.text("menu.confirm.confirm-name"),
+                        messages.lore("menu.confirm.confirm-lore"),
                         false
                 ),
                 event -> {
@@ -76,8 +70,8 @@ public final class ConfirmationMenu extends MenuHolder {
                 SLOT_CANCEL,
                 Theme.createItem(
                         Material.RED_CONCRETE,
-                        Theme.parse("<#FCA5A5><bold>Cancel</bold>"),
-                        List.of(Theme.parse("<#94A3B8>Keep your current settings and go back.")),
+                        messages.text("menu.confirm.cancel-name"),
+                        messages.lore("menu.confirm.cancel-lore"),
                         false
                 ),
                 event -> {

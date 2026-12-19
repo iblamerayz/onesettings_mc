@@ -53,3 +53,72 @@ tpa:
   offline: "<#FCA5A5>Player <#BAE6FD><target> <#FCA5A5>is not online."
   expired-sender: "<#94A3B8>Your teleport request to <#BAE6FD><target> <#94A3B8>expired."
   expired-target: "<#94A3B8>Teleport request from <#BAE6FD><sender> <#94A3B8>expired."
+
+menu:
+  settings-title: "<#7DD3FC><bold>OneSettings</bold> <#64748B>» <#CBD5E1>Preferences"
+  confirm-title: "<#FCA5A5><bold>Confirm Reset</bold> <#64748B>» <#CBD5E1>OneSettings"
+
+  status-enabled-badge: "<#6EE7B7><bold>ENABLED</bold>"
+  status-disabled-badge: "<#FCA5A5><bold>DISABLED</bold>"
+  status-enabled-label: "<#6EE7B7>Enabled"
+  status-disabled-label: "<#FCA5A5>Disabled"
+  toggle-status-line: "<#CBD5E1>Status: <status>"
+  toggle-action: "<#FDE68A>▸ Click to toggle"
+
+  identity:
+    name: "<#7DD3FC><bold><player></bold>"
+    subtitle: "<#94A3B8>Your active OneSettings profile"
+    status-line: "<#64748B>• <#CBD5E1><label>: <status>"
+
+  toggles:
+    private-messages:
+      label: "Private Messages"
+      name-enabled: "<#6EE7B7><bold>Private Messages</bold>"
+      name-disabled: "<#FCA5A5><bold>Private Messages</bold>"
+      description: "<#94A3B8>Receive direct messages via /msg and /reply."
+    teleport-requests:
+      label: "Teleport Requests"
+      name-enabled: "<#6EE7B7><bold>Teleport Requests</bold>"
+      name-disabled: "<#FCA5A5><bold>Teleport Requests</bold>"
+      description: "<#94A3B8>Allow players to send you /tpa requests."
+    player-visibility:
+      label: "Player Visibility"
+      name-enabled: "<#6EE7B7><bold>Player Visibility</bold>"
+      name-disabled: "<#FCA5A5><bold>Player Visibility</bold>"
+      description: "<#94A3B8>Show other players around you in the world."
+    public-chat:
+      label: "Public Chat"
+      name-enabled: "<#6EE7B7><bold>Public Chat</bold>"
+      name-disabled: "<#FCA5A5><bold>Public Chat</bold>"
+      description: "<#94A3B8>Display global chat messages from other players."
+    ui-sounds:
+      label: "UI Sounds"
+      name-enabled: "<#6EE7B7><bold>UI Sounds</bold>"
+      name-disabled: "<#FCA5A5><bold>UI Sounds</bold>"
+      description: "<#94A3B8>Play subtle feedback sounds in menus."
+
+  reset:
+    name: "<#FDBA74><bold>Reset to Defaults</bold>"
+    lore:
+      - "<#94A3B8>Restore all preferences to"
+      - "<#94A3B8>the server default values."
+      - ""
+      - "<#FDE68A>▸ Click to confirm"
+
+  close:
+    name: "<#FCA5A5><bold>Close</bold>"
+    lore:
+      - "<#94A3B8>Close the settings menu."
+
+  confirm:
+    info-name: "<#FDBA74><bold>Reset All Preferences?</bold>"
+    info-lore:
+      - "<#94A3B8>This will restore all OneSettings"
+      - "<#94A3B8>toggles back to server defaults."
+    confirm-name: "<#6EE7B7><bold>Confirm Reset</bold>"
+    confirm-lore:
+      - "<#94A3B8>Reset all settings to defaults"
+      - "<#94A3B8>and return to the menu."
+    cancel-name: "<#FCA5A5><bold>Cancel</bold>"
+    cancel-lore:
+      - "<#94A3B8>Keep your current settings and go back."
