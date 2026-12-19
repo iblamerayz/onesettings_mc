@@ -86,7 +86,7 @@ public final class TeleportRequestService {
         boolean requesterSounds = preferenceService.get(requester.getUniqueId()).uiSounds();
 
         if (target == null || !target.isOnline()) {
-            requester.sendMessage(messages.prefixed("tpa.offline"));
+            requester.sendMessage(messages.prefixed("tpa.offline", "target", target != null ? target.getName() : "player"));
             visualEffects.playError(requester, requesterSounds);
             return;
         }
@@ -99,7 +99,7 @@ public final class TeleportRequestService {
 
         PlayerPreferences targetPrefs = preferenceService.get(target.getUniqueId());
         if (!targetPrefs.teleportRequests()) {
-            requester.sendMessage(messages.prefixed("tpa.disabled", "player", target.getName()));
+            requester.sendMessage(messages.prefixed("tpa.disabled", "target", target.getName()));
             visualEffects.playError(requester, requesterSounds);
             return;
         }
@@ -113,7 +113,7 @@ public final class TeleportRequestService {
         synchronized (targetRequests) {
             pruneExpiredLocked(targetRequests, now);
             if (targetRequests.containsKey(requester.getUniqueId())) {
-                requester.sendMessage(messages.prefixed("tpa.already-pending", "player", target.getName()));
+                requester.sendMessage(messages.prefixed("tpa.already-pending", "target", target.getName()));
                 visualEffects.playError(requester, requesterSounds);
                 return;
             }
@@ -184,14 +184,14 @@ public final class TeleportRequestService {
 
         Player requester = playerLookup.apply(request.requesterId());
         if (requester == null || !requester.isOnline()) {
-            target.sendMessage(messages.prefixed("tpa.offline"));
+            target.sendMessage(messages.prefixed("tpa.offline", "target", request.requesterName()));
             visualEffects.playError(target, targetSounds);
             return;
         }
 
         requester.teleportAsync(target.getLocation());
-        target.sendMessage(messages.prefixed("tpa.accepted-target", "player", requester.getName()));
-        requester.sendMessage(messages.prefixed("tpa.accepted-sender", "player", target.getName()));
+        target.sendMessage(messages.prefixed("tpa.accepted-target", "sender", requester.getName()));
+        requester.sendMessage(messages.prefixed("tpa.accepted-sender", "target", target.getName()));
 
         visualEffects.playSuccess(target, targetSounds);
         boolean requesterSounds = preferenceService.get(requester.getUniqueId()).uiSounds();
@@ -211,12 +211,12 @@ public final class TeleportRequestService {
             return;
         }
 
-        target.sendMessage(messages.prefixed("tpa.denied-target", "player", request.requesterName()));
+        target.sendMessage(messages.prefixed("tpa.denied-target", "sender", request.requesterName()));
         visualEffects.playClick(target, targetSounds);
 
         Player requester = playerLookup.apply(request.requesterId());
         if (requester != null && requester.isOnline()) {
-            requester.sendMessage(messages.prefixed("tpa.denied-sender", "player", target.getName()));
+            requester.sendMessage(messages.prefixed("tpa.denied-sender", "target", target.getName()));
             boolean requesterSounds = preferenceService.get(requester.getUniqueId()).uiSounds();
             visualEffects.playError(requester, requesterSounds);
         }
@@ -286,7 +286,7 @@ public final class TeleportRequestService {
                     }
                 }
                 if (match == null) {
-                    target.sendMessage(messages.prefixed("tpa.not-found", "player", requesterName));
+                    target.sendMessage(messages.prefixed("tpa.not-found", "sender", requesterName));
                     visualEffects.playError(target, targetSounds);
                     return null;
                 }

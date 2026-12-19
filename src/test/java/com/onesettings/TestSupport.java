@@ -60,7 +60,7 @@ public final class TestSupport {
           already-pending: "Request already pending for <target>."
           cooldown: "Wait <seconds>s before sending another request."
           no-pending: "No pending teleport requests."
-          not-found: "No pending request from <target>."
+          not-found: "No pending request from <sender>."
           self: "Cannot teleport to yourself."
           offline: "Player is offline."
         """;
